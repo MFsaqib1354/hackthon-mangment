@@ -16,7 +16,7 @@ except ImportError:
     pyodbc = None
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_connection, rows_to_dicts
+from db import get_connection, is_cloud_sqlite, rows_to_dicts
 
 app = Flask(__name__)
 app.secret_key = os.getenv("HMS_SECRET_KEY", "hackathon-mgmt-dev-secret-2026")
@@ -42,6 +42,9 @@ def ensure_web_tables(conn) -> None:
     """Ensure all required Phase 1/2 tables, columns, views, and procedures exist."""
     global _db_initialized
     if _db_initialized:
+        return
+    if is_cloud_sqlite():
+        _db_initialized = True
         return
 
     cur = conn.cursor()
