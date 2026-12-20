@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ hackathon.Title }} | HackSphere{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('hackathons_list') }}">← Back to Hackathons</a></div>
+
+<div class="card detail-hero">
+  <div class="detail-top">
+    <div>
+      <span class="badge {{ hackathon.Status }}">{{ hackathon.Status }}</span>
+      <h1>{{ hackathon.Title }}</h1>
+      <p class="muted">📍 {{ hackathon.Venue or 'Online' }} &bull; Team Size Limit: {{ hackathon.MaxTeamSize }} members</p>
+      <p class="dates">📅 {{ hackathon.StartDate }} — {{ hackathon.EndDate }}</p>
+    </div>
+
+    <div class="reaction-box">
+      <form method="post" action="{{ url_for('react_hackathon', hackathon_id=hackathon.HackathonID) }}">
+        <input type="hidden" name="reaction" value="Like" />
+        <button type="submit" class="react-btn {% if user_reaction == 'Like' %}active-like{% endif %}">
+          👍 Like ({{ reactions.Likes }})
+        </button>
+      </form>
+      <form method="post" action="{{ url_for('react_hackathon', hackathon_id=hackathon.HackathonID) }}">
+        <input type="hidden" name="reaction" value="Dislike" />
+        <button type="submit" class="react-btn {% if user_reaction == 'Dislike' %}active-dislike{% endif %}">
+          👎 Dislike ({{ reactions.Dislikes }})
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top: 1.5rem;">
+  <div class="card">
+    <h2>Participating Teams ({{ teams|length }})</h2>
+    <table>
+      <thead><tr><th>Team</th><th>Members</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for t in teams %}
+          <tr>
+            <td><strong>{{ t.TeamName }}</strong></td>
+            <td>{{ t.MemberCount }} / {{ hackathon.MaxTeamSize }}</td>
+            <td><span class="badge {{ t.TeamStatus }}">{{ t.TeamStatus }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="muted">No teams have joined yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Event Leaderboard</h2>
+    <table>
+      <thead><tr><th>Rank</th><th>Team</th><th>Project</th><th>Score</th></tr></thead>
+      <tbody>
+        {% for l in leaderboard %}
+          <tr>
+            <td><strong>#{{ loop.index }}</strong></td>
+            <td><strong>{{ l.TeamName }}</strong></td>
+            <td>{{ l.ProjectTitle }}</td>
+            <td><span class="badge Ongoing">{{ l.AvgScore }} / 10</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">Scores will appear once judging begins.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+  <h2>Community Reviews &amp; Discussion ({{ comments|length }})</h2>
+  {% if current_user %}
+    <form method="post" action="{{ url_for('comment_hackathon', hackathon_id=hackathon.HackathonID) }}" class="comment-form">
+      <textarea name="comment_text" rows="3" required placeholder="Write a review, ask a question, or share feedback..."></textarea>
+      <div><button type="submit" class="btn-primary">Post Comment</button></div>
+    </form>
+  {% else %}
+    <p class="muted" style="margin-bottom: 1rem;">
+      <a href="{{ url_for('login', next=request.path) }}">Sign in</a> to like, dislike, or join the discussion.
+    </p>
+  {% endif %}
+
+  <div class="comment-list">
+    {% for c in comments %}
+      <div class="comment-item">
+        <div class="comment-meta">
+          <strong>{{ c.FullName }}</strong>
+          <span class="badge">{{ c.UserRole }}</span>
+          <span class="muted">{{ c.CreatedOn }}</span>
+        </div>
+        <p>{{ c.CommentText }}</p>
+      </div>
+    {% else %}
+      <p class="muted">No comments yet. Start the conversation!</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

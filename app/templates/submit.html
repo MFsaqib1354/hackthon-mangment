@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Submit Event or Project | HackSphere{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Submit a Hackathon or Project</h1>
+    <p class="muted">Host a new coding event for the community or submit your team's project entry.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Host a New Hackathon</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="submit_type" value="hackathon" />
+      <label>Event Title <input type="text" name="Title" required placeholder="e.g. Global AI Builders 2026" /></label>
+      <label>Location / Venue <input type="text" name="Venue" value="Online" required /></label>
+      <label>Start Date &amp; Time <input type="datetime-local" name="StartDate" required /></label>
+      <label>End Date &amp; Time <input type="datetime-local" name="EndDate" required /></label>
+      <label>Max Team Size (2–6) <input type="number" name="MaxTeamSize" min="2" max="6" value="4" required /></label>
+      <button type="submit" class="btn-primary">Publish Hackathon</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Submit a Team Project</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="submit_type" value="project" />
+      <label>Select Your Team
+        <select name="TeamID" required>
+          {% for t in teams %}
+            <option value="{{ t.TeamID }}">{{ t.TeamName }} ({{ t.Hackathon }})</option>
+          {% else %}
+            <option value="">Create a team in your Dashboard first</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Project Name <input type="text" name="ProjectTitle" required placeholder="e.g. EcoRoute Navigator" /></label>
+      <label>Repository / Demo URL <input type="text" name="ProjectLink" placeholder="https://github.com/yourteam/project" /></label>
+      <button type="submit" class="btn-primary">Submit Project</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

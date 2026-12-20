@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Services | HackSphere{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Platform Services</h1>
+    <p class="muted">Everything organizers, mentors, judges, and builders need to run world-class hackathons.</p>
+  </div>
+  <a href="{{ url_for('submit_page') }}" class="btn-primary">Host a Hackathon</a>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>🏆 Event Hosting &amp; Registration</h3>
+    <p class="muted">Launch public or private hackathons in minutes with custom schedules, venue details, and automatic participant sign-ups.</p>
+  </div>
+  <div class="card">
+    <h3>👥 Smart Team Matchmaking</h3>
+    <p class="muted">Builders can form teams, invite teammates, and manage capacity automatically based on event team-size rules.</p>
+  </div>
+  <div class="card">
+    <h3>⚖️ Live Judging &amp; Leaderboards</h3>
+    <p class="muted">Judges evaluate submissions across Idea, Technology, and Demo with instant, transparent leaderboard rankings.</p>
+  </div>
+  <div class="card">
+    <h3>💬 Community Reviews &amp; Mentorship</h3>
+    <p class="muted">Participants can like, review, and discuss events while mentors guide teams from ideation to final demo.</p>
+  </div>
+</div>
+{% endblock %}

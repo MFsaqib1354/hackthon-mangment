@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}HackSphere — Where Builders Launch Ideas Into Reality{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="pill">🚀 Season 2026 Now Live</span>
+    <h1>Where Builders Launch Ideas Into Reality</h1>
+    <p>Join global and campus hackathons, team up with talented engineers and designers, ship working prototypes, and climb the live leaderboard.</p>
+    <div class="hero-cta">
+      <a href="{{ url_for('hackathons_list') }}" class="btn-primary">Explore Hackathons</a>
+      <a href="{{ url_for('submit_page') }}" class="btn-outline">Host or Submit</a>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><span>Active Events</span><strong>{{ stats.hackathons }}</strong></div>
+    <div class="kpi-card"><span>Builder Teams</span><strong>{{ stats.teams }}</strong></div>
+    <div class="kpi-card"><span>Projects Shipped</span><strong>{{ stats.submissions }}</strong></div>
+    <div class="kpi-card"><span>Community Members</span><strong>{{ stats.users }}</strong></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Featured Hackathons</h2>
+    <a href="{{ url_for('hackathons_list') }}">Browse all events →</a>
+  </div>
+  <div class="card-grid">
+    {% for h in hackathons %}
+      <a href="{{ url_for('hackathon_detail', hackathon_id=h.HackathonID) }}" class="hack-card">
+        <div class="hack-card-top">
+          <span class="badge {{ h.Status }}">{{ h.Status }}</span>
+          <span class="muted">Up to {{ h.MaxTeamSize }} / team</span>
+        </div>
+        <h3>{{ h.Title }}</h3>
+        <p class="muted">📍 {{ h.Venue or 'Online' }}</p>
+        <p class="dates">📅 {{ h.StartDate.strftime('%b %d, %Y') if h.StartDate.strftime else h.StartDate }}</p>
+      </a>
+    {% else %}
+      <div class="card"><p class="muted">No hackathons scheduled yet. Be the first to host one!</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="card">
+    <div class="section-head" style="margin-bottom: 0.75rem;">
+      <h2>Top Leaderboard Standings</h2>
+      <a href="{{ url_for('hackathons_list') }}" class="muted">View events →</a>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Rank</th><th>Event</th><th>Team</th><th>Project</th><th>Score</th></tr>
+      </thead>
+      <tbody>
+        {% for row in leaders %}
+          <tr>
+            <td><strong>#{{ loop.index }}</strong></td>
+            <td>{{ row.Hackathon }}</td>
+            <td><strong>{{ row.TeamName }}</strong></td>
+            <td>{{ row.ProjectTitle }}</td>
+            <td><span class="badge Ongoing">{{ row.AvgScore }} / 10</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="muted">No evaluated projects yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

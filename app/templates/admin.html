@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% block title %}Admin Console | HackSphere{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Admin Console</h1>
+    <p class="muted">Manage events, projects, users, judges, and platform analytics.</p>
+  </div>
+  <span class="badge Ongoing">Admin: {{ current_user.Email }}</span>
+</div>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-title">Navigation</div>
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_panel', tab='overview') }}" class="{% if active_tab == 'overview' %}active{% endif %}">
+        <span>📊 Overview</span>
+      </a>
+      <a href="{{ url_for('admin_panel', tab='hackathons') }}" class="{% if active_tab == 'hackathons' %}active{% endif %}">
+        <span>🏆 Hackathons</span>
+        <span class="admin-count">{{ hackathons|length }}</span>
+      </a>
+      <a href="{{ url_for('admin_panel', tab='projects') }}" class="{% if active_tab == 'projects' %}active{% endif %}">
+        <span>🚀 Projects &amp; Judging</span>
+        <span class="admin-count">{{ submissions|length }}</span>
+      </a>
+      <a href="{{ url_for('admin_panel', tab='teams') }}" class="{% if active_tab == 'teams' %}active{% endif %}">
+        <span>👥 Teams</span>
+        <span class="admin-count">{{ teams|length }}</span>
+      </a>
+      <a href="{{ url_for('admin_panel', tab='users') }}" class="{% if active_tab == 'users' %}active{% endif %}">
+        <span>👤 Users &amp; Judges</span>
+        <span class="admin-count">{{ all_users|length }}</span>
+      </a>
+      <a href="{{ url_for('admin_panel', tab='analytics') }}" class="{% if active_tab == 'analytics' %}active{% endif %}">
+        <span>📈 Analytics &amp; Logs</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-main">
+    {% if active_tab == 'overview' %}
+      <div class="kpi-grid" style="margin-bottom: 1.35rem;">
+        <div class="kpi-card"><span>Hackathons</span><strong>{{ hackathons|length }}</strong></div>
+        <div class="kpi-card"><span>Teams</span><strong>{{ teams|length }}</strong></div>
+        <div class="kpi-card"><span>Projects</span><strong>{{ submissions|length }}</strong></div>
+        <div class="kpi-card"><span>Users</span><strong>{{ all_users|length }}</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Recent Platform Activity</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Resource</th><th>Action</th><th>Item ID</th><th>Time</th></tr></thead>
+            <tbody>
+              {% for l in logs %}
+                <tr><td>#{{ l.LogID }}</td><td>{{ l.TableName }}</td><td><span class="badge">{{ l.ActionDone }}</span></td><td>{{ l.RecordID }}</td><td>{{ l.ChangedOn }}</td></tr>
+              {% else %}
+                <tr><td colspan="5" class="muted">No recent activity recorded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Published Winners</h2>
+          <table>
+            <thead><tr><th>Event</th><th>Award</th><th>Team</th><th>Project</th><th>Score</th></tr></thead>
+            <tbody>
+              {% for w in winners %}
+                <tr><td>{{ w.Hackathon }}</td><td><span class="badge">{{ w.AwardTitle }}</span></td><td>{{ w.TeamName }}</td><td>{{ w.ProjectTitle }}</td><td>{{ w.AvgScore or '-' }}</td></tr>
+              {% else %}
+                <tr><td colspan="5" class="muted">No winners published yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {% elif active_tab == 'hackathons' %}
+      <div class="card">
+        <h2>Event Moderation</h2>
+        <table>
+          <thead><tr><th>Event</th><th>Venue</th><th>Max Team</th><th>Status</th><th>Update Status</th></tr></thead>
+          <tbody>
+            {% for h in hackathons %}
+              <tr>
+                <td><a href="{{ url_for('hackathon_detail', hackathon_id=h.HackathonID) }}"><strong>{{ h.Title }}</strong></a></td>
+                <td>{{ h.Venue or 'Online' }}</td>
+                <td>{{ h.MaxTeamSize }}</td>
+                <td><span class="badge {{ h.Status }}">{{ h.Status }}</span></td>
+                <td>
+                  <form method="post" action="{{ url_for('admin_update_hackathon_status') }}" class="inline-form">
+                    <input type="hidden" name="HackathonID" value="{{ h.HackathonID }}" />
+                    <select name="Status">
+                      {% for st in ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'] %}
+                        <option value="{{ st }}" {% if h.Status == st %}selected{% endif %}>{{ st }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-sm">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="muted">No hackathons found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% elif active_tab == 'projects' %}
+      <div class="grid-2">
+        <div class="card">
+          <h2>All Project Submissions</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Project</th><th>Team</th><th>Event</th><th>Link</th></tr></thead>
+            <tbody>
+              {% for s in submissions %}
+                <tr>
+                  <td>#{{ s.SubmissionID }}</td>
+                  <td><strong>{{ s.ProjectTitle }}</strong></td>
+                  <td>{{ s.TeamName }}</td>
+                  <td>{{ s.Hackathon }}</td>
+                  <td>{{ s.ProjectLink or '-' }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="muted">No submissions yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Score Project Submission</h2>
+          <form method="post" action="{{ url_for('admin_evaluate') }}" class="form-grid">
+            <label>Project Submission
+              <select name="SubmissionID" required>
+                {% for s in submissions %}
+                  <option value="{{ s.SubmissionID }}">{{ s.ProjectTitle }} ({{ s.TeamName }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Assigned Judge
+              <select name="JudgeID" required>
+                {% for j in judges %}
+                  <option value="{{ j.JudgeID }}">{{ j.FullName }} ({{ j.Hackathon }})</option>
+                {% else %}
+                  <option value="">Assign a judge in Users &amp; Judges tab first</option>
+                {% endfor %}
+              </select>
+            </label>
+            <div class="row-3">
+              <label>Idea (0–10) <input type="number" step="0.5" min="0" max="10" name="IdeaScore" value="8" required /></label>
+              <label>Tech (0–10) <input type="number" step="0.5" min="0" max="10" name="TechScore" value="8" required /></label>
+              <label>Demo (0–10) <input type="number" step="0.5" min="0" max="10" name="DemoScore" value="8" required /></label>
+            </div>
+            <label>Judge Feedback <input type="text" name="Feedback" placeholder="Constructive review notes..." /></label>
+            <button type="submit" class="btn-primary">Submit Score</button>
+          </form>
+
+          <hr class="divider" />
+
+          <h2>Announce Winner</h2>
+          <form method="post" action="{{ url_for('admin_award') }}" class="form-grid">
+            <label>Hackathon
+              <select name="HackathonID" required>
+                {% for h in hackathons %}
+                  <option value="{{ h.HackathonID }}">{{ h.Title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Winning Project
+              <select name="SubmissionID" required>
+                {% for s in submissions %}
+                  <option value="{{ s.SubmissionID }}">{{ s.ProjectTitle }} ({{ s.TeamName }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Award Title <input type="text" name="AwardTitle" value="1st Place" required /></label>
+            <button type="submit" class="btn-primary">Publish Award</button>
+          </form>
+        </div>
+      </div>
+
+    {% elif active_tab == 'teams' %}
+      <div class="card">
+        <h2>All Registered Teams</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Team Name</th><th>Hackathon</th><th>Members</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for t in teams %}
+              <tr>
+                <td>#{{ t.TeamID }}</td>
+                <td><strong>{{ t.TeamName }}</strong></td>
+                <td>{{ t.Hackathon }}</td>
+                <td>{{ t.MemberCount }}</td>
+                <td><span class="badge {{ t.TeamStatus }}">{{ t.TeamStatus }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="muted">No teams created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    {% elif active_tab == 'users' %}
+      <div class="grid-2">
+        <div class="card">
+          <h2>All Users</h2>
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+            <tbody>
+              {% for u in all_users %}
+                <tr>
+                  <td>#{{ u.UserID }}</td>
+                  <td><strong>{{ u.FullName }}</strong></td>
+                  <td>{{ u.Email }}</td>
+                  <td><span class="badge">{{ u.UserRole }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Assign Judge to Hackathon</h2>
+          <form method="post" action="{{ url_for('admin_assign_judge') }}" class="form-grid">
+            <label>User
+              <select name="UserID" required>
+                {% for u in all_users %}
+                  <option value="{{ u.UserID }}">{{ u.FullName }} ({{ u.UserRole }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>Hackathon
+              <select name="HackathonID" required>
+                {% for h in hackathons %}
+                  <option value="{{ h.HackathonID }}">{{ h.Title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <button type="submit" class="btn-primary">Assign Judge</button>
+          </form>
+
+          <hr class="divider" />
+
+          <h2>Current Judges</h2>
+          <table>
+            <thead><tr><th>Judge</th><th>Hackathon</th></tr></thead>
+            <tbody>
+              {% for j in judges %}
+                <tr><td><strong>{{ j.FullName }}</strong></td><td>{{ j.Hackathon }}</td></tr>
+              {% else %}
+                <tr><td colspan="2" class="muted">No judges assigned yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    {% elif active_tab == 'analytics' %}
+      <div class="grid-2">
+        <div class="card">
+          <h2>Monthly Event Statistics</h2>
+          <table>
+            <thead><tr><th>Year</th><th>Month</th><th>Events</th><th>Registrations</th><th>Teams</th><th>Submissions</th></tr></thead>
+            <tbody>
+              {% for m in monthly %}
+                <tr><td>{{ m.EventYear }}</td><td>{{ m.EventMonth }}</td><td>{{ m.TotalHackathons }}</td><td>{{ m.TotalRegistrations }}</td><td>{{ m.TotalTeams }}</td><td>{{ m.TotalSubmissions }}</td></tr>
+              {% else %}
+                <tr><td colspan="6" class="muted">No monthly data yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Most Active Participants</h2>
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Events</th><th>Teams</th></tr></thead>
+            <tbody>
+              {% for a in active %}
+                <tr><td><strong>{{ a.FullName }}</strong></td><td>{{ a.Email }}</td><td>{{ a.HackathonsRegistered }}</td><td>{{ a.TeamsJoined }}</td></tr>
+              {% else %}
+                <tr><td colspan="4" class="muted">No participant data yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}HackSphere — Build, Compete & Ship{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand">
+        <div class="brand-badge">HS</div>
+        <div>
+          <span class="brand-title">HackSphere</span>
+          <span class="brand-sub">Build. Compete. Ship.</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="{% if request.path == '/' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('hackathons_list') }}" class="{% if request.path.startswith('/hackathon') %}active{% endif %}">Hackathons</a>
+        <a href="{{ url_for('services') }}" class="{% if request.path == '/services' %}active{% endif %}">Services</a>
+        <a href="{{ url_for('contact') }}" class="{% if request.path == '/contact' %}active{% endif %}">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('submit_page') }}" class="btn-submit">+ Submit Hackathon</a>
+
+        {% if current_user %}
+          <div class="profile-dropdown">
+            <button type="button" class="profile-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span class="avatar">{{ current_user.FullName[0]|upper }}</span>
+              <span>{{ 'Admin' if current_user.is_admin else current_user.FullName }}</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="dropdown-menu">
+              <div class="dropdown-header">
+                <strong>{{ current_user.FullName }}</strong>
+                <small>{{ current_user.Email }}</small>
+                <span class="badge">{{ 'Admin' if current_user.is_admin else current_user.UserRole }}</span>
+              </div>
+              {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_panel') }}">Admin Panel</a>
+              {% endif %}
+              <a href="{{ url_for('dashboard') }}">Dashboard</a>
+              <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-outline">Login</a>
+          <a href="{{ url_for('signup') }}" class="btn-primary">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, msg in messages %}
+            <div class="toast {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom: 0.75rem;">
+          <div class="brand-badge">HS</div>
+          <div>
+            <span class="brand-title">HackSphere</span>
+            <span class="brand-sub">Global Builder Community</span>
+          </div>
+        </div>
+        <p class="muted">The modern platform for discovering hackathons, forming high-impact teams, and shipping real software products.</p>
+      </div>
+      <div>
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="{{ url_for('hackathons_list') }}">Browse Hackathons</a></li>
+          <li><a href="{{ url_for('submit_page') }}">Host an Event</a></li>
+          <li><a href="{{ url_for('services') }}">Services</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Builders</h4>
+        <ul>
+          <li><a href="{{ url_for('signup') }}">Create Account</a></li>
+          <li><a href="{{ url_for('login') }}">Sign In</a></li>
+          <li><a href="{{ url_for('dashboard') }}">Builder Dashboard</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <ul>
+          <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+          <li><a href="mailto:support@hacksphere.io">support@hacksphere.io</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 HackSphere Inc. All rights reserved.</span>
+      <span>Built for developers, designers, and innovators.</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll(".profile-dropdown.open").forEach((el) => {
+        if (!el.contains(e.target)) el.classList.remove("open");
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Create Account | HackSphere{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Join HackSphere</h1>
+    <p class="muted">Create your builder profile to enter hackathons and team up.</p>
+    <form method="post" class="form-grid">
+      <label>Full Name <input type="text" name="full_name" required placeholder="Alex Morgan" /></label>
+      <label>Email Address <input type="email" name="email" required placeholder="alex@example.com" /></label>
+      <label>Password <input type="password" name="password" required placeholder="Create a password" /></label>
+      <label>Account Role
+        <select name="role">
+          <option value="Participant">Builder / Participant</option>
+          <option value="Mentor">Mentor</option>
+          <option value="Judge">Judge</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+    <p class="auth-foot muted">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

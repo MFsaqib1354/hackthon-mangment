@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Builder Dashboard | HackSphere{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Builder Dashboard</h1>
+    <p class="muted">Manage your teams, invite teammates, and track your hackathon submissions.</p>
+  </div>
+  <a href="{{ url_for('submit_page') }}" class="btn-primary">+ Submit Hackathon or Project</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Create a Team</h2>
+    <form method="post" action="{{ url_for('dashboard_create_team') }}" class="form-grid">
+      <label>Team Name <input type="text" name="TeamName" required placeholder="e.g. Pixel Pioneers" /></label>
+      <label>Select Hackathon
+        <select name="HackathonID" required>
+          {% for h in hackathons %}
+            <option value="{{ h.HackathonID }}">{{ h.Title }} ({{ h.Status }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn-primary">Create Team</button>
+    </form>
+
+    <hr class="divider" />
+
+    <h2>Invite Teammate</h2>
+    <form method="post" action="{{ url_for('dashboard_add_member') }}" class="form-grid">
+      <label>Your Team
+        <select name="TeamID" required>
+          {% for t in my_teams %}
+            <option value="{{ t.TeamID }}">{{ t.TeamName }} ({{ t.MemberCount }}/{{ t.MaxTeamSize }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Select Member
+        <select name="UserID" required>
+          {% for u in all_users %}
+            <option value="{{ u.UserID }}">{{ u.FullName }} ({{ u.UserRole }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn-primary">Add to Team</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>My Teams</h2>
+    <table>
+      <thead><tr><th>Team</th><th>Event</th><th>Members</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for t in my_teams %}
+          <tr>
+            <td><strong>{{ t.TeamName }}</strong></td>
+            <td>{{ t.Hackathon }}</td>
+            <td>{{ t.MemberCount }} / {{ t.MaxTeamSize }}</td>
+            <td><span class="badge {{ t.TeamStatus }}">{{ t.TeamStatus }}</span></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">You haven't joined or created any teams yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2 style="margin-top: 1.75rem;">My Project Submissions</h2>
+    <table>
+      <thead><tr><th>Project</th><th>Team</th><th>Event</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in my_submissions %}
+          <tr>
+            <td><strong>{{ s.ProjectTitle }}</strong></td>
+            <td>{{ s.TeamName }}</td>
+            <td>{{ s.Hackathon }}</td>
+            <td>
+              <form method="post" action="{{ url_for('dashboard_delete_submission', submission_id=s.SubmissionID) }}" style="display:inline;">
+                <button type="submit" class="btn-danger-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">No project submissions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
