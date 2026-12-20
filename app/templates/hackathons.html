@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Explore Hackathons | HackSphere{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Explore Hackathons</h1>
+    <p class="muted">Discover upcoming and ongoing hackathons, join teams, and share your reviews.</p>
+  </div>
+  <form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search events or locations..." />
+    <select name="status">
+      <option value="">All Statuses</option>
+      {% for st in ['Upcoming', 'Ongoing', 'Completed', 'Cancelled'] %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary">Search</button>
+  </form>
+</div>
+
+<div class="card-grid">
+  {% for h in hackathons %}
+    <a href="{{ url_for('hackathon_detail', hackathon_id=h.HackathonID) }}" class="hack-card">
+      <div class="hack-card-top">
+        <span class="badge {{ h.Status }}">{{ h.Status }}</span>
+        <span class="muted">{{ h.TeamCount }} teams</span>
+      </div>
+      <h3>{{ h.Title }}</h3>
+      <p class="muted">📍 {{ h.Venue or 'Online' }} &bull; Max {{ h.MaxTeamSize }} / team</p>
+      <p class="dates">📅 {{ h.StartDate.strftime('%b %d, %Y') if h.StartDate.strftime else h.StartDate }}</p>
+      <div class="hack-card-meta">
+        <span>👍 {{ h.Likes }} &nbsp; 💬 {{ h.Comments }}</span>
+        <span class="link-text">View Event →</span>
+      </div>
+    </a>
+  {% else %}
+    <div class="card"><p class="muted">No hackathons match your search.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

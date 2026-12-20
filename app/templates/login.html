@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign In | HackSphere{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Welcome Back</h1>
+    <p class="muted">Sign in to your HackSphere account to manage teams and submissions.</p>
+    <form method="post" class="form-grid">
+      <label>Email Address <input type="email" name="email" required placeholder="you@example.com" /></label>
+      <label>Password <input type="password" name="password" required placeholder="Enter your password" /></label>
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+    <p class="auth-foot muted">New to HackSphere? <a href="{{ url_for('signup') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

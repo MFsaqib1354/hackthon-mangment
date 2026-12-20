@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackathon Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">HM</div>
+      <div>
+        <h1>Hackathon Management System</h1>
+        <p class="subtitle">SQL Server 2022 + T-SQL + Flask</p>
+      </div>
+    </div>
+    <div id="db-status" class="status-pill checking">Checking SQL Server...</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard & Leaderboard</button>
+    <button class="tab-btn" data-tab="hackathons">Hackathons</button>
+    <button class="tab-btn" data-tab="teams">Teams & Members</button>
+    <button class="tab-btn" data-tab="submissions">Submissions & Judging</button>
+    <button class="tab-btn" data-tab="reports">Users & Reports</button>
+  </nav>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: DASHBOARD & LEADERBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Hackathons</span><strong id="kpi-hackathons">-</strong></div>
+        <div class="kpi-card"><span>Teams</span><strong id="kpi-teams">-</strong></div>
+        <div class="kpi-card"><span>Submissions</span><strong id="kpi-submissions">-</strong></div>
+        <div class="kpi-card"><span>Users</span><strong id="kpi-users">-</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Live Leaderboard (<code>vw_Leaderboard</code>)</h2>
+            <select id="leaderboard-filter">
+              <option value="">All Hackathons</option>
+            </select>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Rank</th><th>Hackathon</th><th>Team</th><th>Project</th><th>Avg Score</th></tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Audit Trail (<code>ActivityLog</code>)</h2>
+          </div>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Table</th><th>Action</th><th>RecordID</th><th>Time</th></tr>
+            </thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HACKATHONS -->
+    <section id="tab-hackathons" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Create Hackathon</h2>
+          <form id="form-hackathon" class="form-grid">
+            <label>Title <input type="text" name="Title" required placeholder="e.g. Winter Hack 2026" /></label>
+            <label>Venue <input type="text" name="Venue" value="SZABIST Islamabad" /></label>
+            <label>Start Date <input type="datetime-local" name="StartDate" required /></label>
+            <label>End Date <input type="datetime-local" name="EndDate" required /></label>
+            <label>Max Team Size (2–6) <input type="number" name="MaxTeamSize" min="2" max="6" value="4" required /></label>
+            <label>Status
+              <select name="Status">
+                <option value="Upcoming">Upcoming</option>
+                <option value="Ongoing">Ongoing</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-primary">Create Hackathon</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>All Hackathons</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Title</th><th>Venue</th><th>Max Size</th><th>Status</th></tr>
+            </thead>
+            <tbody id="hackathons-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEAMS & MEMBERS -->
+    <section id="tab-teams" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Create Team (<code>sp_CreateTeamWithCaptain</code>)</h2>
+          <form id="form-team" class="form-grid">
+            <label>Team Name <input type="text" name="TeamName" required placeholder="e.g. Quantum Coders" /></label>
+            <label>Hackathon <select name="HackathonID" id="team-hackathon-select" required></select></label>
+            <label>Captain (User) <select name="CaptainID" id="team-captain-select" required></select></label>
+            <button type="submit" class="btn-primary">Create Team + Assign Captain</button>
+          </form>
+
+          <hr class="divider" />
+
+          <h2>Add Team Member (<code>sp_AddTeamMember</code>)</h2>
+          <form id="form-member" class="form-grid">
+            <label>Team <select name="TeamID" id="member-team-select" required></select></label>
+            <label>User <select name="UserID" id="member-user-select" required></select></label>
+            <label>Role
+              <select name="MemberRole">
+                <option value="Member">Member</option>
+                <option value="Captain">Captain</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-primary">Add Member</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Teams Overview</h2>
+          <table>
+            <thead>
+              <tr><th>Team</th><th>Hackathon</th><th>Members</th><th>Status</th></tr>
+            </thead>
+            <tbody id="teams-body"></tbody>
+          </table>
+
+          <h2 style="margin-top: 1.5rem;">Roster (<code>vw_TeamDetails</code>)</h2>
+          <table>
+            <thead>
+              <tr><th>Team</th><th>Hackathon</th><th>Member</th><th>Role</th></tr>
+            </thead>
+            <tbody id="roster-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SUBMISSIONS & JUDGING -->
+    <section id="tab-submissions" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Submit Project (triggers <code>trg_SubmissionAudit</code>)</h2>
+          <form id="form-submission" class="form-grid">
+            <label>Team <select name="TeamID" id="sub-team-select" required></select></label>
+            <label>Project Title <input type="text" name="ProjectTitle" required placeholder="e.g. AI Study Buddy" /></label>
+            <label>Project Link <input type="text" name="ProjectLink" placeholder="github.com/team/project" /></label>
+            <button type="submit" class="btn-primary">Submit Project</button>
+          </form>
+
+          <hr class="divider" />
+
+          <h2>Score Submission (<code>sp_SubmitEvaluation</code>)</h2>
+          <form id="form-eval" class="form-grid">
+            <label>Submission <select name="SubmissionID" id="eval-sub-select" required></select></label>
+            <label>Judge <select name="JudgeID" id="eval-judge-select" required></select></label>
+            <label>Idea Score (0–10) <input type="number" step="0.5" min="0" max="10" name="IdeaScore" value="8" required /></label>
+            <label>Tech Score (0–10) <input type="number" step="0.5" min="0" max="10" name="TechScore" value="8" required /></label>
+            <label>Demo Score (0–10) <input type="number" step="0.5" min="0" max="10" name="DemoScore" value="8" required /></label>
+            <label>Feedback <input type="text" name="Feedback" placeholder="Optional judge notes" /></label>
+            <button type="submit" class="btn-primary">Submit Evaluation</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>All Submissions</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Project</th><th>Team</th><th>Hackathon</th><th>Link</th></tr>
+            </thead>
+            <tbody id="submissions-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: USERS & REPORTS -->
+    <section id="tab-reports" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Register User</h2>
+          <form id="form-user" class="form-grid">
+            <label>Full Name <input type="text" name="FullName" required placeholder="e.g. Ayesha Khan" /></label>
+            <label>Email <input type="email" name="Email" required placeholder="ayesha@example.com" /></label>
+            <label>Role
+              <select name="UserRole">
+                <option value="Participant">Participant</option>
+                <option value="Judge">Judge</option>
+                <option value="Mentor">Mentor</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </label>
+            <button type="submit" class="btn-primary">Register User</button>
+          </form>
+
+          <h2 style="margin-top: 1.5rem;">Registered Users</h2>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Winner History (<code>vw_WinnerHistory</code>)</h2>
+          <table>
+            <thead>
+              <tr><th>Hackathon</th><th>Award</th><th>Team</th><th>Project</th><th>Score</th></tr>
+            </thead>
+            <tbody id="winners-body"></tbody>
+          </table>
+
+          <h2 style="margin-top: 1.5rem;">Active Participants (<code>vw_MostActiveParticipants</code>)</h2>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Events</th><th>Teams</th></tr>
+            </thead>
+            <tbody id="active-body"></tbody>
+          </table>
+
+          <h2 style="margin-top: 1.5rem;">Monthly Stats (<code>vw_MonthlyEventStats</code>)</h2>
+          <table>
+            <thead>
+              <tr><th>Year</th><th>Month</th><th>Events</th><th>Registrations</th><th>Teams</th><th>Submissions</th></tr>
+            </thead>
+            <tbody id="monthly-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

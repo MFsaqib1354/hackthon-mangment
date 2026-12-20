@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | HackSphere{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Contact Support</h1>
+    <p class="muted">Have a question about hosting an event, partnerships, or your account? We're here to help.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Send Us a Message</h2>
+    <form method="post" class="form-grid">
+      <label>Your Name <input type="text" name="name" required placeholder="Jane Doe" /></label>
+      <label>Email Address <input type="email" name="email" required placeholder="jane@company.com" /></label>
+      <label>Topic
+        <select name="topic">
+          <option>Host a Hackathon</option>
+          <option>Account &amp; Team Support</option>
+          <option>Sponsorships &amp; Partnerships</option>
+          <option>General Inquiry</option>
+        </select>
+      </label>
+      <label>Message <textarea name="message" rows="4" required placeholder="Tell us how we can help..."></textarea></label>
+      <button type="submit" class="btn-primary">Send Message</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Get in Touch</h2>
+    <p class="muted" style="margin-bottom: 1.25rem;">Our community operations team responds to all inquiries within 24 hours.</p>
+    <div style="display: grid; gap: 1rem;">
+      <div>
+        <strong>General Support</strong>
+        <p class="muted">support@hacksphere.io</p>
+      </div>
+      <div>
+        <strong>Event Partnerships</strong>
+        <p class="muted">partners@hacksphere.io</p>
+      </div>
+      <div>
+        <strong>Support Hours</strong>
+        <p class="muted">Monday – Friday, 9:00 AM – 6:00 PM</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
