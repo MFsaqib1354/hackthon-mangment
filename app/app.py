@@ -10,7 +10,10 @@ from flask import (
     session,
     url_for,
 )
-import pyodbc
+try:
+    import pyodbc
+except ImportError:
+    pyodbc = None
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import get_connection, rows_to_dicts
@@ -24,7 +27,7 @@ ADMIN_PASSWORD = "admin123"
 
 def db_error_message(exc: Exception) -> str:
     """Extract a readable SQL Server error message from a pyodbc exception."""
-    if isinstance(exc, pyodbc.Error) and len(exc.args) > 1:
+    if pyodbc is not None and isinstance(exc, pyodbc.Error) and len(exc.args) > 1:
         msg = str(exc.args[1])
         if "[SQL Server]" in msg:
             return msg.split("[SQL Server]")[-1].strip()
@@ -35,7 +38,7 @@ def db_error_message(exc: Exception) -> str:
 _db_initialized = False
 
 
-def ensure_web_tables(conn: pyodbc.Connection) -> None:
+def ensure_web_tables(conn) -> None:
     """Ensure all required Phase 1/2 tables, columns, views, and procedures exist."""
     global _db_initialized
     if _db_initialized:
