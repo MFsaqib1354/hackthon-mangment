@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from functools import wraps
 from flask import (
     Flask,
@@ -23,6 +24,15 @@ app.secret_key = os.getenv("HMS_SECRET_KEY", "hackathon-mgmt-dev-secret-2026")
 
 ADMIN_EMAIL = "admin123@gmail.com"
 ADMIN_PASSWORD = "admin123"
+
+
+def parse_sql_datetime(value: str) -> str:
+    """Convert HTML datetime-local strings (YYYY-MM-DDTHH:MM) to SQL-safe YYYY-MM-DD HH:MM:SS."""
+    cleaned = value.strip()
+    try:
+        return datetime.fromisoformat(cleaned).strftime("%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return cleaned.replace("T", " ")
 
 
 def db_error_message(exc: Exception) -> str:
@@ -658,8 +668,8 @@ def submit_page():
                         "VALUES (?, ?, ?, ?, ?, 'Upcoming')",
                         (
                             request.form["Title"],
-                            request.form["StartDate"],
-                            request.form["EndDate"],
+                            parse_sql_datetime(request.form["StartDate"]),
+                            parse_sql_datetime(request.form["EndDate"]),
                             request.form.get("Venue", "Online"),
                             int(request.form.get("MaxTeamSize", 4)),
                         ),
